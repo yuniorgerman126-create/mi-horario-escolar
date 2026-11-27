@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#102a56">\n  <link rel="manifest" href="./manifest.webmanifest">\n  <link rel="icon" href="./icon-192.png">
+  <title>MI HORARIO ESCOLAR | 5to de Secundaria</title>
+  <style>
+    :root {
+      --navy: #102a56;
+      --navy-2: #173b75;
+      --blue: #2563eb;
+      --pale: #eef4ff;
+      --ink: #17243b;
+      --muted: #68758b;
+      --line: #e2e8f0;
+      --white: #ffffff;
+      --danger: #c62828;
+      --shadow: 0 12px 32px rgba(16,42,86,.10);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; min-height: 100vh; color: var(--ink);
+      background: linear-gradient(180deg, #eaf1fc 0, #f7f9fd 280px, #f7f9fd 100%);
+      font-family: Inter, "Segoe UI", Arial, sans-serif;
+    }
+    .wrap { width: min(1050px, calc(100% - 32px)); margin: 0 auto; padding: 32px 0 56px; }
+    header {
+      color: white; background: linear-gradient(125deg, var(--navy), var(--navy-2));
+      border-radius: 22px; padding: 28px; box-shadow: var(--shadow);
+      display: flex; justify-content: space-between; align-items: center; gap: 20px;
+    }
+    .eyebrow { margin: 0 0 8px; color: #c8d9f7; font-size: .76rem; font-weight: 800; letter-spacing: .14em; }
+    h1 { margin: 0; font-size: clamp(1.65rem, 4vw, 2.35rem); letter-spacing: -.04em; }
+    .subtitle { margin: 8px 0 0; color: #dce8fb; }
+    .live { border: 1px solid #7395c8; background: #ffffff16; padding: 10px 14px; border-radius: 999px; white-space: nowrap; font-size: .85rem; }
+    .tabs { display: flex; gap: 10px; margin: 22px 0; }
+    button, input, select { font: inherit; }
+    button { cursor: pointer; border: 0; border-radius: 11px; padding: 11px 16px; font-weight: 700; transition: .15s ease; }
+    button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid #93b4f7; outline-offset: 2px; }
+    .tab { color: var(--navy); background: white; border: 1px solid var(--line); }
+    .tab.active, .primary { color: white; background: var(--blue); }
+    .tab:hover, .secondary:hover { background: var(--pale); }
+    .primary:hover { background: #1d4ed8; }
+    .secondary { background: var(--pale); color: var(--navy); }
+    .danger { color: var(--danger); background: #fff0f0; padding: 8px 11px; }
+    .panel { background: white; border: 1px solid var(--line); border-radius: 20px; padding: 24px; box-shadow: var(--shadow); }
+    .panel-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; margin-bottom: 18px; }
+    h2 { margin: 0; color: var(--navy); font-size: 1.35rem; }
+    .muted { color: var(--muted); }
+    .today { color: var(--blue); font-weight: 800; font-size: .8rem; letter-spacing: .08em; text-transform: uppercase; }
+    .day-title { margin: 7px 0 0; font-size: clamp(1.8rem, 5vw, 2.5rem); color: var(--navy); }
+    .schedule { display: grid; gap: 10px; }
+    .lesson {
+      display: grid; grid-template-columns: 145px 1fr auto; align-items: center; gap: 16px;
+      border: 1px solid var(--line); border-radius: 14px; padding: 15px 17px;
+    }
+    .time { color: var(--blue); font-weight: 800; font-variant-numeric: tabular-nums; }
+    .subject { font-weight: 800; color: var(--navy); }
+    .teacher { margin-top: 4px; color: var(--muted); font-size: .9rem; }
+    .number { width: 30px; height: 30px; display: grid; place-items: center; border-radius: 9px; background: var(--pale); color: var(--blue); font-weight: 800; }
+    .empty { text-align: center; padding: 42px 16px; border: 1px dashed #b9c9e2; border-radius: 14px; color: var(--muted); }
+    .empty strong { display: block; color: var(--navy); margin-bottom: 7px; }
+    .admin-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    .field { display: grid; gap: 7px; margin-bottom: 14px; }
+    label { font-size: .88rem; color: var(--navy); font-weight: 750; }
+    input, select {
+      width: 100%; border: 1px solid #cbd5e1; border-radius: 10px; padding: 11px 12px;
+      color: var(--ink); background: white; min-width: 0;
+    }
+    .form-actions { display: flex; gap: 9px; flex-wrap: wrap; }
+    .admin-list { display: grid; gap: 9px; }
+    .admin-item { border: 1px solid var(--line); border-radius: 12px; padding: 12px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .admin-item strong { color: var(--navy); }
+    .admin-item small { display: block; margin-top: 4px; color: var(--muted); }
+    .notice { background: #f0f6ff; color: #29456f; border-radius: 11px; padding: 12px 14px; font-size: .9rem; line-height: 1.5; margin-top: 18px; }
+    .hidden { display: none !important; }
+    footer { text-align: center; color: var(--muted); font-size: .82rem; margin-top: 22px; }
+    /* Ajustes para pantallas táctiles y tabletas */
+    button { min-height: 44px; }
+    input, select { min-height: 46px; font-size: 16px; }
+    .lesson { min-height: 72px; }
+    /* ZTE K87CC: interfaz cómoda tanto en vertical como en horizontal */
+    @media (min-width: 701px) and (max-width: 1100px) {
+      body { background: linear-gradient(180deg, #eaf1fc 0, #f7f9fd 260px); }
+      header { gap: 14px; }
+      .tabs { position: sticky; top: 8px; z-index: 5; }
+    }
+    @media (orientation: portrait) and (min-width: 600px) {
+      .wrap { width: min(720px, calc(100% - 36px)); }
+      header { flex-direction: column; align-items: flex-start; }
+      .panel { padding: 24px; }
+      .admin-grid { grid-template-columns: 1fr; }
+      .lesson { grid-template-columns: 135px 1fr auto; }
+    }
+    @media (orientation: landscape) and (min-width: 600px) {
+      .wrap { width: min(1050px, calc(100% - 44px)); }
+      header { flex-direction: row; align-items: center; }
+      .admin-grid { grid-template-columns: 1fr 1fr; }
+      .panel { padding: 24px 28px; }
+    }
+    @media (min-width: 701px) and (max-width: 1100px) {
+      .wrap { width: min(960px, calc(100% - 40px)); }
+      .panel { padding: 28px; }
+      .lesson { grid-template-columns: 165px 1fr auto; padding: 18px 20px; }
+    }
+    @media (max-width: 700px) {
+      .wrap { width: min(100% - 20px, 600px); padding-top: 14px; }
+      header { padding: 22px; align-items: flex-start; flex-direction: column; }
+      .lesson { grid-template-columns: 1fr auto; gap: 8px; }
+      .time { grid-column: 1 / -1; }
+      .admin-grid { grid-template-columns: 1fr; }
+      .panel { padding: 18px; }
+      .panel-head { flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <header>
+      <div>
+        <p class="eyebrow">ORGANIZACIÓN ACADÉMICA</p>
+        <h1>MI HORARIO ESCOLAR</h1>
+        <p class="subtitle">5to de Secundaria</p>
+      </div>
+      <div class="live" id="dateLabel">Cargando fecha…</div>
+    </header>
+
+    <nav class="tabs" aria-label="Secciones de la aplicación">
+      <button class="tab active" id="viewTab" type="button">Ver horario</button>
+      <button class="tab" id="adminTab" type="button">Administrar</button>
+    </nav>
+
+    <section class="panel" id="viewer">
+      <div class="panel-head">
+        <div>
+          <div class="today">Horario de hoy</div>
+          <h2 class="day-title" id="todayName">LUNES</h2>
+          <p class="muted" id="todayMessage">Estas son tus clases para hoy.</p>
+        </div>
+        <div class="field" style="min-width:180px;margin:0">
+          <label for="dayPreview">Consultar otro día</label>
+          <select id="dayPreview">
+            <option value="1">Lunes</option><option value="2">Martes</option>
+            <option value="3">Miércoles</option><option value="4">Jueves</option>
+            <option value="5">Viernes</option>
+          </select>
+        </div>
+      </div>
+      <div class="schedule" id="scheduleList"></div>
+    </section>
+
+    <section class="panel hidden" id="administrator">
+      <div class="panel-head">
+        <div>
+          <h2>Administrar horarios</h2>
+          <p class="muted">Agrega, modifica o elimina las clases de cada día.</p>
+        </div>
+      </div>
+      <div class="admin-grid">
+        <div>
+          <h2 style="font-size:1.05rem;margin-bottom:16px">Agregar una clase</h2>
+          <form id="lessonForm">
+            <div class="field">
+              <label for="dayInput">Día</label>
+              <select id="dayInput" required>
+                <option value="1">Lunes</option><option value="2">Martes</option>
+                <option value="3">Miércoles</option><option value="4">Jueves</option>
+                <option value="5">Viernes</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="subjectInput">Materia</label>
+              <input id="subjectInput" maxlength="70" placeholder="Ej. Matemática" required>
+            </div>
+            <div class="field">
+              <label for="teacherInput">Profesor (opcional)</label>
+              <input id="teacherInput" maxlength="70" placeholder="Nombre del profesor">
+            </div>
+            <div class="field">
+              <label for="startInput">Hora de inicio</label>
+              <input id="startInput" type="time" required>
+            </div>
+            <div class="field">
+              <label for="endInput">Hora de finalización</label>
+              <input id="endInput" type="time" required>
+            </div>
+            <div class="form-actions">
+              <button class="primary" type="submit" id="saveButton">Agregar al horario</button>
+              <button class="secondary hidden" type="button" id="cancelEdit">Cancelar</button>
+            </div>
+          </form>
+          <div class="notice">Los horarios se guardan en este navegador. No necesitas guardar manualmente después de cada cambio.</div>
+        </div>
+        <div>
+          <div class="field">
+            <label for="manageDay">Ver clases de</label>
+            <select id="manageDay">
+              <option value="1">Lunes</option><option value="2">Martes</option>
+              <option value="3">Miércoles</option><option value="4">Jueves</option>
+              <option value="5">Viernes</option>
+            </select>
+          </div>
+          <div class="admin-list" id="adminList"></div>
+        </div>
+      </div>
+    </section>
+    <footer>MI HORARIO ESCOLAR · 5to de Secundaria</footer>
+  </main>
+
+  <script>
+    const DAYS = {1:"Lunes",2:"Martes",3:"Miércoles",4:"Jueves",5:"Viernes"};
+    const STORAGE_KEY = "miHorarioEscolar_5to_v1";
+    let schedule = loadSchedule();
+    let editingId = null;
+
+    function loadSchedule() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        return saved ? JSON.parse(saved) : {1:[],2:[],3:[],4:[],5:[]};
+      } catch {
+        return {1:[],2:[],3:[],4:[],5:[]};
+      }
+    }
+    function saveSchedule() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(schedule));
+    }
+    function todayNumber() {
+      const day = new Date().getDay(); // Domingo=0, lunes=1... sábado=6
+      return day >= 1 && day <= 5 ? day : null;
+    }
+    function formatDate() {
+      return new Intl.DateTimeFormat("es-DO", {
+        weekday:"long", day:"numeric", month:"long", year:"numeric"
+      }).format(new Date());
+    }
+    function sortLessons(day) {
+      return [...(schedule[day] || [])].sort((a,b) => a.start.localeCompare(b.start));
+    }
+    function escapeHTML(value) {
+      return String(value).replace(/[&<>"']/g, char => ({
+        "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+      })[char]);
+    }
+    function renderViewer(day) {
+      const name = day ? DAYS[day] : "Fin de semana";
+      document.getElementById("todayName").textContent = name.toUpperCase();
+      const message = document.getElementById("todayMessage");
+      const list = document.getElementById("scheduleList");
+      if (!day) {
+        message.textContent = "Hoy no hay clases programadas de lunes a viernes.";
+        list.innerHTML = '<div class="empty"><strong>¡Disfruta tu fin de semana!</strong>El horario escolar se mostrará nuevamente el lunes.</div>';
+        return;
+      }
+      message.textContent = "Estas son tus clases para hoy.";
+      const lessons = sortLessons(day);
+      if (!lessons.length) {
+        list.innerHTML = '<div class="empty"><strong>No hay clases registradas para este día.</strong>Entra en “Administrar” para agregar tus materias y horarios.</div>';
+        return;
+      }
+      list.innerHTML = lessons.map((lesson,index) => `
+        <article class="lesson">
+          <div class="time">${escapeHTML(lesson.start)} – ${escapeHTML(lesson.end)}</div>
+          <div>
+            <div class="subject">${escapeHTML(lesson.subject)}</div>
+            ${lesson.teacher ? `<div class="teacher">Profesor: ${escapeHTML(lesson.teacher)}</div>` : ""}
+          </div>
+          <div class="number">${index+1}</div>
+        </article>`).join("");
+    }
+    function renderAdmin() {
+      const day = document.getElementById("manageDay").value;
+      const lessons = sortLessons(day);
+      const list = document.getElementById("adminList");
+      if (!lessons.length) {
+        list.innerHTML = '<div class="empty"><strong>Este día está vacío.</strong>Agrega una clase usando el formulario.</div>';
+        return;
+      }
+      list.innerHTML = lessons.map(lesson => `
+        <div class="admin-item">
+          <div>
+            <strong>${escapeHTML(lesson.subject)}</strong>
+            <small>${escapeHTML(lesson.start)} – ${escapeHTML(lesson.end)}${lesson.teacher ? " · "+escapeHTML(lesson.teacher) : ""}</small>
+          </div>
+          <div class="form-actions">
+            <button class="secondary" type="button" data-edit="${lesson.id}" aria-label="Editar ${escapeHTML(lesson.subject)}">Editar</button>
+            <button class="danger" type="button" data-delete="${lesson.id}" aria-label="Eliminar ${escapeHTML(lesson.subject)}">Eliminar</button>
+          </div>
+        </div>`).join("");
+    }
+    function resetForm() {
+      editingId = null;
+      document.getElementById("lessonForm").reset();
+      document.getElementById("saveButton").textContent = "Agregar al horario";
+      document.getElementById("cancelEdit").classList.add("hidden");
+    }
+    function showTab(which) {
+      const viewing = which === "view";
+      document.getElementById("viewer").classList.toggle("hidden", !viewing);
+      document.getElementById("administrator").classList.toggle("hidden", viewing);
+      document.getElementById("viewTab").classList.toggle("active", viewing);
+      document.getElementById("adminTab").classList.toggle("active", !viewing);
+      if (!viewing) renderAdmin();
+    }
+
+    document.getElementById("dateLabel").textContent = formatDate();
+    const actualDay = todayNumber();
+    document.getElementById("dayPreview").value = String(actualDay || 1);
+    renderViewer(actualDay);
+
+    document.getElementById("dayPreview").addEventListener("change", event => {
+      renderViewer(Number(event.target.value));
+    });
+    document.getElementById("viewTab").addEventListener("click", () => showTab("view"));
+    document.getElementById("adminTab").addEventListener("click", () => showTab("admin"));
+    document.getElementById("manageDay").addEventListener("change", renderAdmin);
+
+    document.getElementById("lessonForm").addEventListener("submit", event => {
+      event.preventDefault();
+      const day = document.getElementById("dayInput").value;
+      const subject = document.getElementById("subjectInput").value.trim();
+      const teacher = document.getElementById("teacherInput").value.trim();
+      const start = document.getElementById("startInput").value;
+      const end = document.getElementById("endInput").value;
+      if (!subject || !start || !end) return;
+      if (end <= start) {
+        alert("La hora de finalización debe ser posterior a la hora de inicio.");
+        return;
+      }
+      const entry = {id: editingId || (Date.now().toString(36)+Math.random().toString(36).slice(2,7)), subject, teacher, start, end};
+      if (editingId) {
+        schedule[day] = schedule[day].map(item => item.id === editingId ? entry : item);
+      } else {
+        schedule[day].push(entry);
+      }
+      saveSchedule();
+      document.getElementById("manageDay").value = day;
+      document.getElementById("dayPreview").value = day;
+      resetForm();
+      renderAdmin();
+      renderViewer(Number(day));
+    });
+
+    document.getElementById("adminList").addEventListener("click", event => {
+      const editId = event.target.dataset.edit;
+      const deleteId = event.target.dataset.delete;
+      const day = document.getElementById("manageDay").value;
+      if (editId) {
+        const lesson = schedule[day].find(item => item.id === editId);
+        if (!lesson) return;
+        editingId = editId;
+        document.getElementById("dayInput").value = day;
+        document.getElementById("subjectInput").value = lesson.subject;
+        document.getElementById("teacherInput").value = lesson.teacher || "";
+        document.getElementById("startInput").value = lesson.start;
+        document.getElementById("endInput").value = lesson.end;
+        document.getElementById("saveButton").textContent = "Guardar cambios";
+        document.getElementById("cancelEdit").classList.remove("hidden");
+        document.getElementById("subjectInput").focus();
+      }
+      if (deleteId) {
+        const lesson = schedule[day].find(item => item.id === deleteId);
+        if (lesson && confirm(`¿Eliminar la clase "${lesson.subject}" del ${DAYS[day]}?`)) {
+          schedule[day] = schedule[day].filter(item => item.id !== deleteId);
+          saveSchedule();
+          renderAdmin();
+          renderViewer(Number(day));
+          if (editingId === deleteId) resetForm();
+        }
+      }
+    });
+    document.getElementById("cancelEdit").addEventListener("click", resetForm);
+
+    // Actualiza la fecha y el día mostrado si la aplicación permanece abierta al cambiar de día.
+    setInterval(() => {
+      document.getElementById("dateLabel").textContent = formatDate();
+      if (document.getElementById("dayPreview").dataset.auto !== "false") {
+        const day = todayNumber();
+        document.getElementById("dayPreview").value = String(day || 1);
+        renderViewer(day);
+      }
+    }, 60000);
+    document.getElementById("dayPreview").addEventListener("change", event => {
+      event.target.dataset.auto = "false";
+    });
+  </script>
+  <script>
+    if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
+      window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(console.error));
+    }
+  </script>
+</body>
+</html>
